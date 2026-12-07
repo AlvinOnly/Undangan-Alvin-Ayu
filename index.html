@@ -52,6 +52,44 @@
             display: block;
         }
 
+        /* Nama Penerima di atas Tombol Buka Undangan (gambar 1.jpg) */
+        .guest-box {
+            display: none;
+            position: absolute;
+            bottom: 14.5%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 82%;
+            max-width: 340px;
+            padding: 7px 14px;
+            background-color: rgba(25, 25, 25, 0.86);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            text-align: center;
+            z-index: 5;
+        }
+        .guest-box.active {
+            display: block;
+        }
+        .guest-label {
+            display: block;
+            font-size: 9px;
+            letter-spacing: 0.8px;
+            opacity: 0.8;
+            margin-bottom: 2px;
+        }
+        .guest-name {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            line-height: 1.25;
+            word-break: break-word;
+        }
+        body.unlocked .guest-box {
+            display: none;
+        }
+
         /* 1. Tombol Buka Undangan (gambar 1.jpg) */
         .btn-buka {
             position: absolute;
@@ -186,6 +224,10 @@
         <!-- 1. Cover -->
         <div class="section" id="sec-1">
             <img src="1.jpg" alt="Cover Undangan">
+            <div class="guest-box" id="guestBox" aria-live="polite">
+                <span class="guest-label">Kepada Yth.</span>
+                <span class="guest-name" id="guestName"></span>
+            </div>
             <button class="btn-buka" id="btnBuka" onclick="bukaUndangan()">Buka Undangan</button>
         </div>
 
@@ -233,7 +275,7 @@
         <!-- 6. Wedding Gift + Salin Rekening -->
         <div class="section" id="sec-6">
             <img src="6.jpg" alt="Wedding Gift">
-            <button class="btn-salin" onclick="salinRekening('901958599130')">Salin</button>
+            <button class="btn-salin" onclick="salinRekening('778401010625532')">Salin</button>
         </div>
 
         <!-- 7. Galeri Foto -->
@@ -254,6 +296,22 @@
     </audio>
 
     <script>
+        (function initGuestName() {
+            const params = new URLSearchParams(window.location.search);
+            const rawTo = params.get("to");
+            if (!rawTo) return;
+
+            const cleanName = rawTo.replace(/\+/g, " ").trim();
+            if (!cleanName) return;
+
+            const guestBox = document.getElementById("guestBox");
+            const guestNameEl = document.getElementById("guestName");
+            if (guestBox && guestNameEl) {
+                guestNameEl.textContent = cleanName;
+                guestBox.classList.add("active");
+            }
+        })();
+
         const audio = document.getElementById("bgMusic");
         const musicBtn = document.getElementById("musicBtn");
         let isPlaying = false;
