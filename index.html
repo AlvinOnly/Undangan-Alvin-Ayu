@@ -56,16 +56,14 @@
         .guest-box {
             display: none;
             position: absolute;
-            bottom: 14.5%;
+            bottom: 16.5%;
             left: 50%;
             transform: translateX(-50%);
-            width: 82%;
-            max-width: 340px;
-            padding: 7px 14px;
-            background-color: rgba(25, 25, 25, 0.86);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 12px;
+            width: 90%;
+            max-width: 420px;
+            padding: 6px 10px;
+            background: transparent;
+            border: none;
             text-align: center;
             z-index: 5;
         }
@@ -74,16 +72,30 @@
         }
         .guest-label {
             display: block;
-            font-size: 9px;
-            letter-spacing: 0.8px;
-            opacity: 0.8;
-            margin-bottom: 2px;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 0.6px;
+            color: #364f6b;
+            text-shadow:
+                -1px -1px 0 rgba(252, 249, 242, 0.95),
+                 1px -1px 0 rgba(252, 249, 242, 0.95),
+                -1px  1px 0 rgba(252, 249, 242, 0.95),
+                 1px  1px 0 rgba(252, 249, 242, 0.95),
+                 0 0 8px rgba(252, 249, 242, 0.9);
+            margin-bottom: 3px;
         }
         .guest-name {
             display: block;
-            font-size: 13px;
+            font-size: 18px;
             font-weight: bold;
             line-height: 1.25;
+            color: #364f6b;
+            text-shadow:
+                -1px -1px 0 rgba(252, 249, 242, 0.95),
+                 1px -1px 0 rgba(252, 249, 242, 0.95),
+                -1px  1px 0 rgba(252, 249, 242, 0.95),
+                 1px  1px 0 rgba(252, 249, 242, 0.95),
+                 0 0 10px rgba(252, 249, 242, 0.95);
             word-break: break-word;
         }
         body.unlocked .guest-box {
