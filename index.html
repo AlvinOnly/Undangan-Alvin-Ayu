@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undangan Pernikahan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            background-color: #111;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            height: 100dvh;
+        }
+        html.unlocked, body.unlocked {
+            overflow-x: hidden;
+            overflow-y: auto;
+            height: auto;
+            scroll-behavior: smooth;
+        }
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            background-color: #1c1c1c;
+        }
+        body:not(.unlocked) .container {
+            height: 100dvh;
+            overflow: hidden;
+        }
+        body:not(.unlocked) #sec-1 {
+            height: 100%;
+        }
+        body:not(.unlocked) #sec-1 img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .section {
+            position: relative;
+            width: 100%;
+        }
+        .section img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* 1. Tombol Buka Undangan (gambar 1.jpg) */
+        .btn-buka {
+            position: absolute;
+            bottom: 7%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 22px;
+            background-color: rgba(25, 25, 25, 0.9);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 5;
+        }
+        body.unlocked .btn-buka {
+            display: none;
+        }
+
+        /* 2. Countdown (gambar 2.jpg) */
+        .countdown-box {
+            position: absolute;
+            top: 39%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            z-index: 5;
+        }
+        .cd-item {
+            background: rgba(20, 20, 20, 0.82);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            padding: 5px 3px;
+            text-align: center;
+        }
+        .cd-num {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 1.2;
+        }
+        .cd-label {
+            display: block;
+            font-size: 9px;
+            letter-spacing: 1px;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        /* 4. Tombol Google Maps di kotak bawah denah (gambar 4.jpg) */
+        .btn-maps {
+            position: absolute;
+            bottom: 6%;
+            left: 28%;
+            transform: translateX(-50%);
+            padding: 6px 13px;
+            background-color: rgba(25, 25, 25, 0.9);
+            color: #fff;
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: bold;
+            z-index: 5;
+            white-space: nowrap;
+        }
+
+        /* 6. Tombol Salin di kotak kecil dalam kartu Seabank (gambar 6.jpg) */
+        .btn-salin {
+            position: absolute;
+            bottom: 43%;
+            right: 54%;
+            padding: 2px 7px;
+            background-color: rgba(25, 25, 25, 0.92);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 5px;
+            font-size: 9px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 5;
+            white-space: nowrap;
+        }
+
+        /* Tombol Kontrol Musik Mengambang */
+        .music-btn {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: rgba(25, 25, 25, 0.92);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+        }
+
+        /* Notifikasi Salin */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 74px;
+            transform: translateX(-50%);
+            background-color: rgba(15, 15, 15, 0.95);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 30;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 1. Cover -->
+        <div class="section" id="sec-1">
+            <img src="1.jpg" alt="Cover Undangan">
+            <button class="btn-buka" id="btnBuka" onclick="bukaUndangan()">Buka Undangan</button>
+        </div>
+
+        <!-- 2. Pembuka / Countdown -->
+        <div class="section" id="sec-2">
+            <img src="2.jpg" alt="Pembuka dan Countdown">
+            <div class="countdown-box" aria-label="Hitung Mundur Acara">
+                <div class="cd-item">
+                    <span class="cd-num" id="hari">00</span>
+                    <span class="cd-label">HARI</span>
+                </div>
+                <div class="cd-item">
+                    <span class="cd-num" id="jam">00</span>
+                    <span class="cd-label">JAM</span>
+                </div>
+                <div class="cd-item">
+                    <span class="cd-num" id="menit">00</span>
+                    <span class="cd-label">MENIT</span>
+                </div>
+                <div class="cd-item">
+                    <span class="cd-num" id="detik">00</span>
+                    <span class="cd-label">DETIK</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Mempelai -->
+        <div class="section" id="sec-3">
+            <img src="3.jpg" alt="Profil Mempelai">
+        </div>
+
+        <!-- 4. Lokasi & Waktu + Google Maps -->
+        <div class="section" id="sec-4">
+            <img src="4.jpg" alt="Lokasi dan Waktu Acara">
+            <a class="btn-maps" href="https://maps.app.goo.gl/PR5wDLbZ1ZdLkGNE6" target="_blank" rel="noopener noreferrer">
+                Buka Google Maps
+            </a>
+        </div>
+
+        <!-- 5. Love Story -->
+        <div class="section" id="sec-5">
+            <img src="5.jpg" alt="Love Story">
+        </div>
+
+        <!-- 6. Wedding Gift + Salin Rekening -->
+        <div class="section" id="sec-6">
+            <img src="6.jpg" alt="Wedding Gift">
+            <button class="btn-salin" onclick="salinRekening('901958599130')">Salin</button>
+        </div>
+
+        <!-- 7. Galeri Foto -->
+        <div class="section" id="sec-7">
+            <img src="7.jpg" alt="Galeri Foto">
+        </div>
+    </div>
+
+    <!-- Tombol Kontrol Musik -->
+    <button class="music-btn" id="musicBtn" onclick="toggleMusik()" title="Putar/Jeda Musik">♪</button>
+
+    <!-- Notifikasi Copy -->
+    <div class="toast" id="toast">Nomor rekening berhasil disalin</div>
+
+    <!-- File Audio Lokal -->
+    <audio id="bgMusic" loop autoplay preload="auto">
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const audio = document.getElementById("bgMusic");
+        const musicBtn = document.getElementById("musicBtn");
+        let isPlaying = false;
+
+        function updateMusicIcon() {
+            musicBtn.textContent = isPlaying ? "❚❚" : "♪";
+        }
+
+        function cobaPutarMusik() {
+            audio.play().then(() => {
+                isPlaying = true;
+                updateMusicIcon();
+            }).catch(() => {
+                isPlaying = false;
+                updateMusicIcon();
+            });
+        }
+
+        window.addEventListener("DOMContentLoaded", cobaPutarMusik);
+
+        document.addEventListener("pointerdown", function onceInteract() {
+            if (audio.paused) {
+                cobaPutarMusik();
+            }
+            document.removeEventListener("pointerdown", onceInteract);
+        });
+
+        function bukaUndangan() {
+            document.documentElement.classList.add("unlocked");
+            document.body.classList.add("unlocked");
+            const btnBuka = document.getElementById("btnBuka");
+            if (btnBuka) {
+                btnBuka.style.display = "none";
+            }
+            cobaPutarMusik();
+
+            const targetSec = document.getElementById("sec-2");
+            if (targetSec) {
+                setTimeout(() => {
+                    targetSec.scrollIntoView({ behavior: "smooth" });
+                }, 50);
+            }
+        }
+
+        function toggleMusik() {
+            if (audio.paused) {
+                audio.play().then(() => {
+                    isPlaying = true;
+                    updateMusicIcon();
+                }).catch(() => {});
+            } else {
+                audio.pause();
+                isPlaying = false;
+                updateMusicIcon();
+            }
+        }
+
+        // Akad nikah: 26 Desember 2026 pukul 10:00 WITA (+08:00)
+        const targetDate = new Date("2026-12-26T10:00:00+08:00").getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const selisih = targetDate - now;
+
+            if (selisih <= 0) {
+                document.getElementById("hari").textContent = "00";
+                document.getElementById("jam").textContent = "00";
+                document.getElementById("menit").textContent = "00";
+                document.getElementById("detik").textContent = "00";
+                return;
+            }
+
+            const hari = Math.floor(selisih / (1000 * 60 * 60 * 24));
+            const jam = Math.floor((selisih % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const menit = Math.floor((selisih % (1000 * 60 * 60)) / (1000 * 60));
+            const detik = Math.floor((selisih % (1000 * 60)) / 1000);
+
+            document.getElementById("hari").textContent = String(hari).padStart(2, "0");
+            document.getElementById("jam").textContent = String(jam).padStart(2, "0");
+            document.getElementById("menit").textContent = String(menit).padStart(2, "0");
+            document.getElementById("detik").textContent = String(detik).padStart(2, "0");
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        function salinRekening(noRek) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(noRek).then(() => {
+                    tampilToast("No. rekening disalin: " + noRek);
+                }).catch(() => {
+                    fallbackSalin(noRek);
+                });
+            } else {
+                fallbackSalin(noRek);
+            }
+        }
+
+        function fallbackSalin(teks) {
+            const inputTemp = document.createElement("textarea");
+            inputTemp.value = teks;
+            inputTemp.style.position = "fixed";
+            inputTemp.style.opacity = "0";
+            document.body.appendChild(inputTemp);
+            inputTemp.focus();
+            inputTemp.select();
+            try {
+                document.execCommand("copy");
+                tampilToast("No. rekening disalin: " + teks);
+            } catch (err) {
+                tampilToast("Gagal menyalin otomatis");
+            }
+            document.body.removeChild(inputTemp);
+        }
+
+        let toastTimer;
+        function tampilToast(pesan) {
+            const toast = document.getElementById("toast");
+            toast.textContent = pesan;
+            toast.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove("show");
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
