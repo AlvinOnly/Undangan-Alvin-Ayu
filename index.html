@@ -116,6 +116,20 @@
                  0 0 10px rgba(252, 249, 242, 0.95);
             word-break: break-word;
         }
+        .guest-note {
+            display: block;
+            margin-top: 3px;
+            font-size: 11px;
+            line-height: 1.25;
+            color: #364f6b;
+            opacity: 0.9;
+            text-shadow:
+                -1px -1px 0 rgba(252, 249, 242, 0.95),
+                 1px -1px 0 rgba(252, 249, 242, 0.95),
+                -1px  1px 0 rgba(252, 249, 242, 0.95),
+                 1px  1px 0 rgba(252, 249, 242, 0.95),
+                 0 0 8px rgba(252, 249, 242, 0.9);
+        }
         body.unlocked .guest-box {
             display: none;
         }
@@ -259,6 +273,7 @@
             <div class="guest-box" id="guestBox" aria-live="polite">
                 <span class="guest-label">Kepada Yth.</span>
                 <span class="guest-name" id="guestName"></span>
+                <span class="guest-note">Mohon maaf apabila terdapat kesalahan dalam penulisan nama maupun gelar.</span>
             </div>
             <button class="btn-buka" id="btnBuka" onclick="bukaUndangan()">Buka Undangan</button>
         </div>
